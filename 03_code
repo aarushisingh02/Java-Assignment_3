@@ -1,0 +1,64 @@
+import java.util.InputMismatchException;
+import java.util.Scanner;
+
+class InvalidMarksException extends Exception {
+    public InvalidMarksException(String message) {
+        super(message);
+    }
+}
+
+class Student {
+    private int rollNumber;
+    private String studentName;
+    private int[] marks = new int[3];
+
+    public Student(int rollNumber, String studentName, int[] marks) throws InvalidMarksException {
+        this.rollNumber = rollNumber;
+        this.studentName = studentName;
+        if (marks == null || marks.length != 3) {
+            throw new InvalidMarksException("Marks must be provided for 3 subjects.");
+        }
+        this.marks = marks;
+        validateMarks();
+    }
+
+    public void validateMarks() throws InvalidMarksException {
+        for (int i = 0; i < marks.length; i++) {
+            if (marks[i] < 0 || marks[i] > 100) {
+                throw new InvalidMarksException("Invalid marks for subject " + (i+1) + ": " + marks[i]);
+            }
+        }
+    }
+
+    public double calculateAverage() {
+        int sum = 0;
+        for (int m : marks) sum += m;
+        return (double) sum / marks.length;
+    }
+
+    public String getResultStatus() {
+        for (int m : marks) {
+            if (m < 40) return "Fail";
+        }
+        return "Pass";
+    }
+
+    public int getRollNumber() {
+        return rollNumber;
+    }
+
+    public void displayResult() {
+        System.out.println("Roll Number: " + rollNumber);
+        System.out.println("Student Name: " + studentName);
+        System.out.print("Marks: ");
+        for (int m : marks) System.out.print(m + " ");
+        System.out.println();
+        System.out.println("Average: " + calculateAverage());
+        System.out.println("Result: " + getResultStatus());
+    }
+}
+
+public class ResultManager {
+    private Student[] students;
+    private int count = 0;
+    private Scanner scanner = new Scanner(System.in);
